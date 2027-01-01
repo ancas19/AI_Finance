@@ -1,12 +1,12 @@
 package co.com.ai_finance.usecase.users;
 
-import co.com.ai_finance.model.common.exceptions.BadRequestException;
+import co.com.ai_finance.model.common.exceptions.EmailAlreadyExistsException;
 import co.com.ai_finance.model.users.gateways.UsersRepositoryPort;
 import co.com.ai_finance.model.users.model.UsersModel;
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
 
-import static co.com.ai_finance.model.common.enums.ErrorMessages.ERROR_MESSSAGE_EMAIL_ALREADY_EXISTS;
+import static co.com.ai_finance.model.common.enums.ErrorCode.ERROR_MESSSAGE_EMAIL_ALREADY_EXISTS;
 
 
 @RequiredArgsConstructor
@@ -16,7 +16,7 @@ public class UsersUseCase {
     public Mono<UsersModel> createUser(UsersModel usersModel) {
         return usersRepositoryPort.validateUserByEmail(usersModel.getEmail())
                 .filter(exists -> !exists)
-                .switchIfEmpty(Mono.error(new BadRequestException(ERROR_MESSSAGE_EMAIL_ALREADY_EXISTS.getMessage())))
+                .switchIfEmpty(Mono.error(new EmailAlreadyExistsException(ERROR_MESSSAGE_EMAIL_ALREADY_EXISTS)))
                 .flatMap(ignored -> createUsername(usersModel.getNames(), usersModel.getLastnames()))
                 .flatMap(userame -> {
                             usersModel.setUsername(userame);

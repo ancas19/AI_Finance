@@ -1,7 +1,10 @@
 package co.com.ai_finance.model.common.exceptions;
 
-public class BadRequestException extends RuntimeException {
-    public BadRequestException(String message) {
-        super(message);
+import co.com.ai_finance.model.common.enums.ErrorCode;
+
+public class EmailAlreadyExistsException extends DomainException{
+
+    public EmailAlreadyExistsException(ErrorCode errorCode) {
+        super(errorCode);
     }
 }

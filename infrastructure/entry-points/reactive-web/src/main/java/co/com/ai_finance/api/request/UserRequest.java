@@ -9,10 +9,10 @@ public record UserRequest(
         @Pattern(regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")
         String email,
         @NotNull
-        @Pattern(regexp = "^[a-zA-Z0-9 ]$")
+        @Pattern(regexp = "^[a-zA-Z0-9 ]+$")
         String lastnames,
         @NotNull
-        @Pattern(regexp = "^[a-zA-Z0-9 ]$")
+        @Pattern(regexp = "^[a-zA-Z0-9 ]+$")
         String names,
         @NotNull
         String password,

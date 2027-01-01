@@ -1,15 +1,18 @@
 package co.com.ai_finance.api.utils;
 
-import co.com.ai_finance.model.common.exceptions.BadRequestException;
+import co.com.ai_finance.model.common.exceptions.EmailAlreadyExistsException;
+import co.com.ai_finance.model.common.exceptions.ValidationFieldsException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import org.springframework.validation.BeanPropertyBindingResult;
-import org.springframework.validation.Errors;
-import org.springframework.validation.FieldError;
-import org.springframework.validation.Validator;
+import org.springframework.validation.*;
 import reactor.core.publisher.Mono;
 
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.stream.Collectors;
+
+import static co.com.ai_finance.model.common.enums.ErrorCode.ERROR_MESSAGE_FIELDS_VALIDATION;
 
 @Component
 @RequiredArgsConstructor
@@ -20,19 +23,20 @@ public class CustomValidator {
         Errors errors = new BeanPropertyBindingResult(dto, dto.getClass().getName());
         validator.validate(dto, errors);
         if (errors.hasErrors()) {
-            String errorMessages = errors.getAllErrors()
+            Map<String,Object> exceptionInformation=errors.getAllErrors()
                     .stream()
-                    .map(oError -> {
-                        if (oError instanceof FieldError fieldError) {
-                            return "%s: %s".formatted(fieldError.getField().trim(), fieldError.getDefaultMessage());
-                        }
-                        return "%s: %s".formatted(oError.getObjectName(), oError.getDefaultMessage());
-                    })
-                    .collect(Collectors.joining(", "));
+                    .collect(Collectors.toMap(
+                            error -> error instanceof FieldError fieldError
+                                    ? fieldError.getField().trim()
+                                    : error.getObjectName(),
+                            ObjectError::getDefaultMessage,
+                            (existing, replacement) -> existing,
+                            LinkedHashMap::new
+                    ));
 
-            return reactor.core.publisher.Mono.error(new BadRequestException(errorMessages));
+            return Mono.error(new ValidationFieldsException(ERROR_MESSAGE_FIELDS_VALIDATION,exceptionInformation));
         }
-        return reactor.core.publisher.Mono.just(dto);
+        return Mono.just(dto);
     }
 
 }
