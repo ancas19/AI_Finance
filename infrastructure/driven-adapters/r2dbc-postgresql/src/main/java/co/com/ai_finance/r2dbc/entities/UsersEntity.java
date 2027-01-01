@@ -18,6 +18,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UsersEntity extends AbstractAudithEntity {
+
     @Id
     @Column("id")
     private UUID id;
